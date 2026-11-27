@@ -110,6 +110,13 @@ for samplesheet_path in /data/${runname_prefix}*/*/*/final_summary_*.txt; do
                         ./create-reports.sh ${run_outdir};
                     echo "[x] $(date '+%Y-%m-%d %H:%M:%S'): Finishing producing 16S report for ${run_id} with ${max_samplesize} reads"
                     echo
+                    echo "[>] Starting copying and compressing of 16S results..."
+                    today=$(date +%y%m%d)
+                    ./copy-data-to-folder.sh \
+                        "${run_outdir}" \
+                        "${run_outdir}/16S${today}_full_tresults"
+                    echo "[x] Finishing copying and compressing 16S results."
+                    echo
                     echo "[x] Removing lock file ${lock_file}"
                     rm ${lock_file}
                     echo
