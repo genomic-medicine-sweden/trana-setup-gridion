@@ -143,7 +143,12 @@ for runname_prefix in "16s_ont_" "its_ont_"; do
                         cd ${rundir};
                         ./create-reports.sh ${run_outdir} ${analysis_type};
                         echo "[x] $(date '+%Y-%m-%d %H:%M:%S'): Finishing producing Emuse report for ${run_id} with ${max_samplesize} reads"
-                        echo
+                        echo "[>] Starting copying and compressing of 16S results..."
+                        today=$(date +%y%m%d)
+                        ./copy-data-to-folder.sh \
+                            "${run_outdir}" \
+                            "${run_outdir}/16S${today}_full_tresults"
+                        echo "[x] Finishing copying and compressing 16S results."
                         echo "[x] Removing lock file ${lock_file}"
                         rm ${lock_file}
                         echo
