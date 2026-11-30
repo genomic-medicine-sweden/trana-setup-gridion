@@ -1,9 +1,10 @@
 #!/bin/bash
 if [ -z $1 ]; then
-    echo "Usage: create-reports.sh <run-outdir>"
+    echo "Usage: create-reports.sh <run-outdir> [analysis-type]"
     exit 1
 fi
 run_outdir=$1
+analysis_type=${2:-16s}
 
 # Make execution more robust
 # -e          : Exit immediately on error
@@ -47,6 +48,7 @@ for sample_path in ${run_outdir}/results/*_downsampled.fastq_rel-abundance.tsv; 
             --input-dir ${run_outdir} \
             --sample-name ${sample_name} \
             --neg-control ${neg_control} \
+            --analysis-type ${analysis_type} \
             --alignment-metrics \
             --output-file ${report_file}
     fi
