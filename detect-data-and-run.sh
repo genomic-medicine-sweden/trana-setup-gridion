@@ -9,8 +9,6 @@ set -euo pipefail
 tranadir=/data/trana
 barcodesheetdir=${tranadir}/barcodesheets
 
-runname_prefix="16s_ont_"
-
 export NXF_OFFLINE="true"
 
 # Change the below line to 0 to test only the report generation
