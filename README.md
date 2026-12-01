@@ -7,10 +7,10 @@ GridIon X5 instrument with a single command.
 
 In addition to TRANA and EMU
 
-- The [TranaVy reporting tool](https://github.com/kclinmicro/TranaVy)
+- The [Emuse reporting tool](https://github.com/kclinmicro/Emuse)
 - Automation scripts for detecting and starting TRANA when a 16S sequencing is
   finished.
-- Scripts for running the TranaVy reporting tool on outputs from TRANA.
+- Scripts for running the Emuse reporting tool on outputs from TRANA.
 
 ## Structure
 
@@ -19,7 +19,7 @@ The script sets up a folder structure under `/data/trana` that looks like this:
 ```bash
 /data/
   trana/
-    16s-report/     # Home of the TranaVy tool
+    emuse-report/   # Home of the Emuse tool
     barcodesheets/  # Barcodesheets to map ONT barcodes to sample IDs
     bin/            # Folder for executable files
     install/        # This is not created by the script, but is the suggested
@@ -31,8 +31,9 @@ The script sets up a folder structure under `/data/trana` that looks like this:
 ```
 
 In the `run` folder, there is a script `detect-data-and-run.sh` that looks for
-folders named `/data/16s_ont_<any_string_here>` for which it will wait until
-the sequencing is done, and then start the TRANA run on that data.
+folders named `/data/16s_ont_<any_string_here>` and `/data/its_ont_<any_string_here>`
+for which it will wait until the sequencing is done, and then start the TRANA
+run on that data, with settings tailored to either 16S or ITS.
 
 This script needs to be run either manually or set up with `cron` to be run on
 a given schedule.
