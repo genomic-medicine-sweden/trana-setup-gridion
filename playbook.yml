@@ -5,7 +5,7 @@
     base_path: "/data/trana"
     bin_path: "{{ base_path }}/bin"
     trana_path: "{{ base_path }}/trana"
-    report_path: "{{ base_path }}/16s-report"
+    report_path: "{{ base_path }}/emuse-report"
     install_path: "{{ base_path }}/install"
     run_path: "{{ base_path }}/run"
   tasks:
@@ -87,9 +87,9 @@
         dest: "{{ bin_path }}"
         mode: "a=rx"
 
-  - name: Download 16S Report
+  - name: Download Emuse Reporting Tool
     git:
-        repo: https://github.com/AnnaNoren/tranavy.git
+        repo: https://github.com/kclinmicro/emuse.git
         dest: "{{ report_path }}"
         clone: yes
         force: yes
