@@ -88,7 +88,7 @@ for runname_prefix in "16s_ont_" "its_ont_"; do
                                     --quality_filtering \
                                     --longread_qc_qualityfilter_minlength 1200 \
                                     --longread_qc_qualityfilter_maxlength 1800 \
-                                    --sample_size ${max_samplesize} \
+                                    --downsample_n_reads ${max_samplesize} \
                                     --krona_taxonomy_tab ${nfdir}/assets/databases/krona/taxonomy/taxonomy.tab \
                                     --merge_fastq_pass ${fastq_pass_dir} \
                                     --barcodes_samplesheet ${barcodesheet} \
@@ -107,7 +107,7 @@ for runname_prefix in "16s_ont_" "its_ont_"; do
                                     -profile singularity,gridion,its \
                                     --db ${nfdir}/assets/databases/unite_edited_260625 \
                                     --seqtype lr:hq \
-                                    --sample_size ${max_samplesize} \
+                                    --downsample_n_reads ${max_samplesize} \
                                     --merge_fastq_pass ${fastq_pass_dir} \
                                     --barcodes_samplesheet ${barcodesheet} \
                                     --keep_files \
