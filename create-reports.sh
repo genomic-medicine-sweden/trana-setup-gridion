@@ -18,6 +18,7 @@ pixi_path=/data/trana/bin/pixi
 reporttool_dir=/data/trana/emuse-report
 reporttool_path=${reporttool_dir}/make_report.py
 report_dir=${run_outdir}/reports
+its_config_path=/data/trana/run/its_config.toml
 
 mkdir -p ${report_dir}
 
@@ -56,6 +57,11 @@ for sample_path in ${run_outdir}/results/*_downsampled.fastq_rel-abundance.tsv; 
         --alignment-metrics
         --output-file "${report_file}"
     )
+
+    if [[ "${analysis_type}" == "its" ]]; then
+        report_args+=(--config "${its_config_path}")
+    fi
+
 
     if [[ -n "${neg_control}" ]]; then
         echo "NEG CONTROL: ${neg_control}"
