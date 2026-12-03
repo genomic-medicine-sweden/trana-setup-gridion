@@ -1,9 +1,10 @@
 #!/bin/bash
 
-set -euo pipefail
-
 source_dir="$1"
 output_dir="$2"
+remote_basedir="$3"
+
+set -euo pipefail
 
 today=$(date +%y%m%d)
 zip_name="16S${today}_full_results.zip"
@@ -16,6 +17,11 @@ fi
 
 if [[ -e "$output_dir" ]]; then
     echo "[!] Output directory already exists: $output_dir"
+    exit 1
+fi
+
+if [[ ! -e "$remote_basedir" ]]; then
+    echo "[!] Remote base dir does not exist: $remote_basedir"
     exit 1
 fi
 
@@ -84,3 +90,10 @@ echo "[>] Compressing html directory..."
 echo "[x] Finished copying and compressing results."
 echo "Output directory: $output_dir"
 echo "ZIP file: $output_dir/$zip_name"
+
+echo "[>] Starting copying to U..."
+run_id=$(basename ${source_dir//-[0-9]*/})
+remote_dir=${remote_basedir}/output/${run_id}
+mkdir -p ${remote_dir}
+rsync -v ${output_dir} ${remote_dir}
+echo "[x] Finished copying to U"
