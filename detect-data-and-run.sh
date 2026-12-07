@@ -118,7 +118,8 @@ for samplesheet_path in /data/${runname_prefix}*/*/*/final_summary_*.txt; do
                     today=$(date +%y%m%d)
                     ./copy-data-to-folder.sh \
                         "${run_outdir}" \
-                        "${run_outdir}/16S${today}_full_tresults"
+                        "${run_outdir}/16S${today}_full_results" \
+                        "/home/grid/mnt/u" \
                     echo "[x] Finishing copying and compressing 16S results."
                     echo
                     echo "[x] Removing lock file ${lock_file}"

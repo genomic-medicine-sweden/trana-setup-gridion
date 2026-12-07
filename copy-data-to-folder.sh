@@ -93,7 +93,7 @@ echo "ZIP file: $output_dir/$zip_name"
 
 echo "[>] Starting copying to U..."
 run_id=$(basename ${source_dir//-[0-9]*/})
-remote_dir=${remote_basedir}/output/${run_id}
+remote_dir="${remote_basedir}/output/${run_id}_results"
 mkdir -p ${remote_dir}
-rsync -v ${output_dir} ${remote_dir}
+rsync -rtv ${output_dir}/* ${remote_dir}/
 echo "[x] Finished copying to U"
