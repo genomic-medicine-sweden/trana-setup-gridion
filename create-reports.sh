@@ -1,9 +1,10 @@
 #!/bin/bash
 if [ -z $1 ]; then
-    echo "Usage: create-reports.sh <run-outdir>"
+    echo "Usage: create-reports.sh <run-outdir> [analysis-type]"
     exit 1
 fi
 run_outdir=$1
+analysis_type=${2:-16s}
 
 # Make execution more robust
 # -e          : Exit immediately on error
@@ -14,9 +15,10 @@ set -euo pipefail
 
 
 pixi_path=/data/trana/bin/pixi
-reporttool_dir=/data/trana/16s-report
+reporttool_dir=/data/trana/emuse-report
 reporttool_path=${reporttool_dir}/make_report.py
 report_dir=${run_outdir}/reports
+its_config_path=/data/trana/run/its_config.toml
 
 mkdir -p ${report_dir}
 
@@ -33,21 +35,35 @@ for sample_path in ${run_outdir}/results/*_downsampled.fastq_rel-abundance.tsv; 
     if [[ ${neg_control} == "" ]]; then
         echo "Skipping sample ${sample_path} as negative control is missing";
         continue;
-    else
-        echo
-        echo "--------------------------------------------------------------------------------"
-        echo "SAMPLE PATH: ${sample_path}";
-        sample_name=$(basename ${sample_path})
-        sample_name=${sample_name%_downsampled.fastq_rel-abundance.tsv}
-        echo "SAMPLE NAME: ${sample_name}"
-        echo "NEG CONTROL: ${neg_control}"
-        report_file=${report_dir}/${sample_name}_report.html
-        cd ${reporttool_dir};
-        ${pixi_path} run --frozen python ${reporttool_path} \
-            --input-dir ${run_outdir} \
-            --sample-name ${sample_name} \
-            --neg-control ${neg_control} \
-            --alignment-metrics \
-            --output-file ${report_file}
+
+    echo
+    echo "--------------------------------------------------------------------------------"
+    echo "SAMPLE PATH: ${sample_path}";
+    sample_name=$(basename ${sample_path})
+    sample_name=${sample_name%_downsampled.fastq_rel-abundance.tsv}
+    echo "SAMPLE NAME: ${sample_name}"
+    echo "NEG CONTROL: ${neg_control}"
+    report_file=${report_dir}/${sample_name}_report.html
+    
+    report_args=(
+        --input-dir "${run_outdir}"
+        --sample-name "${sample_name}"
+        --analysis-type "${analysis_type}"
+        --alignment-metrics
+        --output-file "${report_file}"
+    )
+
+    if [[ "${analysis_type}" == "its" ]]; then
+        report_args+=(--its-config "${its_config_path}")
     fi
+
+    if [[ -n "${neg_control}" ]]; then
+        echo "NEG CONTROL: ${neg_control}"
+        report_args+=(--neg-control "${neg_control}")
+    else
+        echo "No negative control found; generating report without negative control comparison"
+    fi
+
+    cd ${reporttool_dir};
+    ${pixi_path} run python ${reporttool_path} "${report_args[@]}" \
 done
