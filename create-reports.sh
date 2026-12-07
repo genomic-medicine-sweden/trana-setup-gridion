@@ -22,6 +22,10 @@ its_config_path=/data/trana/run/its_config.toml
 
 mkdir -p ${report_dir}
 
+has_mapped_reads() {
+    awk 'NR > 1 && $1 != "unmapped" && $1 != "mapped_unclassified" { found=1; exit } END { exit !found }' "$1"
+}
+
 neg_control=""
 for sample_path in ${run_outdir}/results/*.fastq_rel-abundance.tsv; do
     if [[ ${sample_path} == *NEG* ]]; then
@@ -32,9 +36,10 @@ for sample_path in ${run_outdir}/results/*.fastq_rel-abundance.tsv; do
 done
 
 for sample_path in ${run_outdir}/results/*_downsampled.fastq_rel-abundance.tsv; do
-    if [[ ${neg_control} == "" ]]; then
-        echo "Skipping sample ${sample_path} as negative control is missing";
+    if ! has_mapped_reads "${sample_path}"; then
+        echo "[!] Skipping report generation for sample ${sample_path}: No mapped reads found";
         continue;
+    fi
 
     echo
     echo "--------------------------------------------------------------------------------"
