@@ -23,7 +23,14 @@ its_config_path=/data/trana/run/its_config.toml
 mkdir -p ${report_dir}
 
 has_mapped_reads() {
-    awk 'NR > 1 && $1 != "unmapped" && $1 != "mapped_unclassified" { found=1; exit } END { exit !found }' "$1"
+    # has_mapped_reads() detects if there are unmapped reads in `<filename>`, and
+    # exists with a non-zero return code if this is the case.
+    infile=${1};
+    if [[ -z ${infile} ]]; then
+        echo "Usage: has_mapped_reads <infile>";
+        return;
+    fi;
+    awk 'NR > 1 && $1 != "unmapped" && $1 != "mapped_unclassified" { found=1; exit } END { exit !found }' "${infile}"
 }
 
 neg_control=""
@@ -36,7 +43,7 @@ for sample_path in ${run_outdir}/results/*.fastq_rel-abundance.tsv; do
 done
 
 for sample_path in ${run_outdir}/results/*_downsampled.fastq_rel-abundance.tsv; do
-    if ! has_mapped_reads "${sample_path}"; then
+    if [[ ! ( has_mapped_reads "${sample_path}" ) ]]; then
         echo "[!] Skipping report generation for sample ${sample_path}: No mapped reads found";
         continue;
     fi
