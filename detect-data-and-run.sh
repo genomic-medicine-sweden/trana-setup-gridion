@@ -28,6 +28,12 @@ mkdir -p logs
 
 # Run the main loop
 for runname_prefix in "16s_ont_" "its_ont_"; do
+    if [[ ${runname_prefix} == "16s_ont_" ]]; then
+        analysis_type="16s"
+    elif [[ ${runname_prefix} == "its_ont_" ]]; then
+        analysis_type="its"
+    fi
+
     for samplesheet_path in /data/${runname_prefix}*/*/*/final_summary_*.txt; do
         data_dir=$(dirname ${samplesheet_path});
         fastq_pass_dir=${data_dir}/fastq_pass
@@ -79,7 +85,7 @@ for runname_prefix in "16s_ont_" "its_ont_"; do
                         if [[ $run_pipeline == 1 ]]; then
                             echo "[>] $(date '+%Y-%m-%d %H:%M:%S'): Starting analysis of ${run_id} with ${max_samplesize} reads"
                             
-                            if [[ "$runname_prefix" == "16s_ont_" ]]; then
+                            if [[ "$analysis_type" == "16s" ]]; then
                                 echo "[>] Running 16S analysis ..."
 
                                 cd ${nfdir} && \
@@ -101,7 +107,7 @@ for runname_prefix in "16s_ont_" "its_ont_"; do
                                     --outdir ${run_outdir} \
                                     -w ${workdir}
 
-                            elif [[ "$runname_prefix" == "its_ont_" ]]; then
+                            elif [[ "$analysis_type" == "its" ]]; then
                                 echo "[>] Running ITS analysis ..."   
 
                                 cd "${nfdir}" && \
@@ -133,12 +139,7 @@ for runname_prefix in "16s_ont_" "its_ont_"; do
                         fi;
                         echo
                         echo "[>] $(date '+%Y-%m-%d %H:%M:%S'): Starting producing Emuse report for ${run_id} with ${max_samplesize} reads"
-                            
-                        if [[ "$runname_prefix" == "16s_ont_" ]]; then
-                            analysis_type="16s"
-                        else
-                            analysis_type="its"
-                        fi
+
                         cd ${rundir};
                         ./create-reports.sh ${run_outdir} ${analysis_type};
                         echo "[x] $(date '+%Y-%m-%d %H:%M:%S'): Finishing producing Emuse report for ${run_id} with ${max_samplesize} reads"
