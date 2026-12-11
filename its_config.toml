@@ -1,0 +1,8 @@
+spike_species = [
+    "Synthetic_spike_A",
+    "Synthetic_spike_B",
+    "Synthetic_spike_C"
+]
+normalising_spike_species = "Synthetic_spike_A"
+enrichment_fold_cutoff = 25
+low_abundance_cutoff = 0.005
