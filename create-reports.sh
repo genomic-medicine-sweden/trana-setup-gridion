@@ -38,11 +38,11 @@ for sample_path in ${run_outdir}/results/*.fastq_rel-abundance.tsv; do
     if [[ ${sample_path} == *NEG* ]]; then
         neg_control_path=${sample_path};
         neg_control=$(basename ${neg_control_path})
-        neg_control=${neg_control%_downsampled.fastq_rel-abundance.tsv}
+        neg_control=${neg_control%%[._]*}
     fi
 done
 
-for sample_path in ${run_outdir}/results/*_downsampled.fastq_rel-abundance.tsv; do
+for sample_path in ${run_outdir}/results/*.fastq_rel-abundance.tsv; do
     if [[ ! ( has_mapped_reads "${sample_path}" ) ]]; then
         echo "[!] Skipping report generation for sample ${sample_path}: No mapped reads found";
         continue;
@@ -52,7 +52,7 @@ for sample_path in ${run_outdir}/results/*_downsampled.fastq_rel-abundance.tsv; 
     echo "--------------------------------------------------------------------------------"
     echo "SAMPLE PATH: ${sample_path}";
     sample_name=$(basename ${sample_path})
-    sample_name=${sample_name%_downsampled.fastq_rel-abundance.tsv}
+    sample_name=${sample_name%%[._]*}
     echo "SAMPLE NAME: ${sample_name}"
     echo "NEG CONTROL: ${neg_control}"
     report_file=${report_dir}/${sample_name}_report.html
