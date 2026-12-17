@@ -14,11 +14,12 @@ analysis_type=${2:-16s}
 set -euo pipefail
 
 
-pixi_path=/data/trana/bin/pixi
-reporttool_dir=/data/trana/emuse-report
+base_path=/data/trana
+pixi_path=${base_path}/bin/pixi
+reporttool_dir=${base_path}/emuse-report
 reporttool_path=${reporttool_dir}/make_report.py
 report_dir=${run_outdir}/reports
-its_config_path=/data/trana/run/its_config.toml
+its_config_path=${base_path}/run/its_config.toml
 
 mkdir -p ${report_dir}
 
@@ -77,5 +78,5 @@ for sample_path in ${run_outdir}/results/*.fastq_rel-abundance.tsv; do
     fi
 
     cd ${reporttool_dir};
-    ${pixi_path} run python ${reporttool_path} "${report_args[@]}" \
+    ${pixi_path} run --as-is python ${reporttool_path} "${report_args[@]}";
 done

@@ -89,7 +89,7 @@ for runname_prefix in "16s_ont_" "its_ont_"; do
                                 echo "[>] Running 16S analysis ..."
 
                                 cd ${nfdir} && \
-                                ${pixi_bin} run nextflow  \
+                                ${pixi_bin} run --as-is nextflow  \
                                     -c ${installdir}/gridion.config \
                                     -log ${logfile} \
                                     run main.nf \
@@ -111,7 +111,7 @@ for runname_prefix in "16s_ont_" "its_ont_"; do
                                 echo "[>] Running ITS analysis ..."   
 
                                 cd "${nfdir}" && \
-                                ${pixi_bin} run nextflow \
+                                ${pixi_bin} run --as-is nextflow \
                                     -c ${installdir}/gridion.config \
                                     -log ${logfile} \
                                     run main.nf \
