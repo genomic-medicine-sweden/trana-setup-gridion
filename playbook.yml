@@ -109,7 +109,7 @@
         dest: "{{ report_path }}"
         clone: yes
         force: yes
-        version: "v1.0.0"
+        version: "v1.3.0"
 
   - name: Create run folder
     ansible.builtin.file:

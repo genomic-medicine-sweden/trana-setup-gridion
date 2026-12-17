@@ -17,7 +17,7 @@ set -euo pipefail
 base_path=/data/trana
 pixi_path=${base_path}/bin/pixi
 reporttool_dir=${base_path}/emuse-report
-reporttool_path=${reporttool_dir}/make_report.py
+reporttool_path=${reporttool_dir}/emuse/make_report.py
 report_dir=${run_outdir}/reports
 its_config_path=${base_path}/run/its_config.toml
 
