@@ -44,7 +44,7 @@ for sample_path in ${run_outdir}/results/*.fastq_rel-abundance.tsv; do
 done
 
 for sample_path in ${run_outdir}/results/*.fastq_rel-abundance.tsv; do
-    if [[ ! ( has_mapped_reads "${sample_path}" ) ]]; then
+    if ! has_mapped_reads "${sample_path}"; then
         echo "[!] Skipping report generation for sample ${sample_path}: No mapped reads found";
         continue;
     fi
