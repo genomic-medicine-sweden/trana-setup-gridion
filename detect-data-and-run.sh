@@ -23,6 +23,25 @@ sleep_seconds_before_start=1
 
 pixi_bin=/data/trana/bin/pixi
 
+lock_file=${rundir}/tranarun.lck
+if [[ -f ${lock_file} ]]; then
+    echo "[!] Found lock file due to on-going TRANA run, so skipping (Lock file: ${lock_file} )";
+    exit 1;
+fi
+# Make sure lock file is cleaned up after us
+# IMPORTANT: This should only be done if we are ourselves creating it
+cleanup() {
+    if [[ -f ${lock_file} ]]; then
+        echo "[>] Removing lock file ${lock_file}"
+        rm ${lock_file};
+        echo "[x] Done removing lock file ${lock_file}"
+        echo
+    else
+        echo "(No lockfile to remove)"
+    fi
+}
+trap cleanup EXIT
+
 # Ensure the logs directory exists
 mkdir -p logs
 
@@ -61,98 +80,95 @@ for runname_prefix in "16s_ont_" "its_ont_"; do
                 barcodesheet=${barcodesheetdir}/${run_id}.csv;
                 echo "[?] Trana not run on this pipeline, so looking for barcodesheet ...";
                 echo
-                lock_file=${rundir}/tranarun.lck
                 if [[ ! -f ${barcodesheet} ]]; then
                     echo "[!] Did not find corresponding barcodesheet ${barcodesheet} so skipping ..."
                     echo
                 else
-                    if [[ -f ${lock_file} ]]; then
-                        echo "[!] Found lock file due to on-going TRANA run, so skipping (Lock file: ${lock_file} )";
-                        echo
+                    echo "[>] Found corresponding barcodesheet ${barcodesheet}, so starting analysis ..."
+                    echo
+                    echo "Creating lock file ${lock_file} ..."
+                    echo
+                    echo "$(date +%Y%m%d-%H%M%S) Trana run starting for ${data_dir}" > ${lock_file}
+                    echo
+                    start_timestamp=$(date +%Y%m%d-%H%M%S);
+                    run_outdir=${outdir}/${run_id}-${start_timestamp};
+                    done_file_local=${run_outdir}/tranarun.done;
+                    logfile=${run_outdir}/trana-run-${run_id}-${start_timestamp}.log;
+
+                    if [[ $run_pipeline == 1 ]]; then
+                        echo "[>] $(date '+%Y-%m-%d %H:%M:%S'): Starting analysis of ${run_id} with ${max_samplesize} reads"
+
+                        if [[ "$analysis_type" == "16s" ]]; then
+                            echo "[>] Running 16S analysis ..."
+
+                            cd ${nfdir} && \
+                            ${pixi_bin} run --as-is nextflow  \
+                                -c ${installdir}/gridion.config \
+                                -log ${logfile} \
+                                run main.nf \
+                                -profile singularity,gridion \
+                                --db ${nfdir}/assets/databases/emu_database \
+                                --seqtype "lr:hq" \
+                                --quality_filtering \
+                                --longread_qc_qualityfilter_minlength 1200 \
+                                --longread_qc_qualityfilter_maxlength 1800 \
+                                --downsample_n_reads ${max_samplesize} \
+                                --krona_taxonomy_tab ${nfdir}/assets/databases/krona/taxonomy/taxonomy.tab \
+                                --merge_fastq_pass ${fastq_pass_dir} \
+                                --barcodes_samplesheet ${barcodesheet} \
+                                --keep_files \
+                                --outdir ${run_outdir} \
+                                -w ${workdir}
+
+                        elif [[ "$analysis_type" == "its" ]]; then
+                            echo "[>] Running ITS analysis ..."
+
+                            cd "${nfdir}" && \
+                            ${pixi_bin} run --as-is nextflow \
+                                -c ${installdir}/gridion.config \
+                                -log ${logfile} \
+                                run main.nf \
+                                -profile singularity,gridion,its \
+                                --db ${nfdir}/assets/databases/unite_edited_260625 \
+                                --seqtype lr:hq \
+                                --downsample_n_reads ${max_samplesize} \
+                                --merge_fastq_pass ${fastq_pass_dir} \
+                                --barcodes_samplesheet ${barcodesheet} \
+                                --keep_files \
+                                --outdir ${run_outdir} \
+                                -w ${workdir}
+                        fi
+
+                        echo "TRANA run completed at $(date +%Y%m%d-%H%M%S)" | tee ${done_file} > ${done_file_local}
+                        echo "[x] $(date '+%Y-%m-%d %H:%M:%S'): Finished analysis for ${run_id} with ${max_samplesize} reads"
+                        echo "[>] Copying Nanopore run report into run outfolder ..."
+                        cp ${data_dir}/report*.html ${run_outdir}/;
+                        echo "[x] Done copying Nanopore run report into run outfolder ..."
+                        echo "[>] Copying barcodesheet into run outfolder"
+                        cp ${barcodesheet} ${run_outdir}/;
+                        echo "[x] Done copying barcodesheet into run outfolder"
                     else
-                        echo "[>] Found corresponding barcodesheet ${barcodesheet}, so starting analysis ..."
+                        echo "Skipped running pipeline, since run_pipeline is set to false"
+                    fi;
+                    echo
+                    echo "[>] $(date '+%Y-%m-%d %H:%M:%S'): Starting producing Emuse report for ${run_id} with ${max_samplesize} reads"
+
+                    cd ${rundir};
+                    ./create-reports.sh ${run_outdir} ${analysis_type};
+                    echo "[x] $(date '+%Y-%m-%d %H:%M:%S'): Finishing producing Emuse report for ${run_id} with ${max_samplesize} reads"
+                    echo "[>] Starting copying and compressing of 16S results..."
+                    today=$(date +%y%m%d)
+                    ./copy-data-to-folder.sh \
+                        "${run_outdir}" \
+                        "${run_outdir}/16S${today}_full_tresults"
+                    echo "[x] Finishing copying and compressing 16S results."
+                    if [[ -n ${TRANA_DELIVER_RESULTS_SCRIPT} ]]; then
                         echo
-                        echo "Creating lock file ${lock_file} ..."
-                        echo
-                        echo "$(date +%Y%m%d-%H%M%S) Trana run starting for ${data_dir}" > ${lock_file}
-                        echo
-
-                        start_timestamp=$(date +%Y%m%d-%H%M%S);
-                        run_outdir=${outdir}/${run_id}-${start_timestamp};
-                        done_file_local=${run_outdir}/tranarun.done;
-                        logfile=${run_outdir}/trana-run-${run_id}-${start_timestamp}.log;
-
-                        if [[ $run_pipeline == 1 ]]; then
-                            echo "[>] $(date '+%Y-%m-%d %H:%M:%S'): Starting analysis of ${run_id} with ${max_samplesize} reads"
-                            
-                            if [[ "$analysis_type" == "16s" ]]; then
-                                echo "[>] Running 16S analysis ..."
-
-                                cd ${nfdir} && \
-                                ${pixi_bin} run --as-is nextflow  \
-                                    -c ${installdir}/gridion.config \
-                                    -log ${logfile} \
-                                    run main.nf \
-                                    -profile singularity,gridion \
-                                    --db ${nfdir}/assets/databases/emu_database \
-                                    --seqtype "lr:hq" \
-                                    --quality_filtering \
-                                    --longread_qc_qualityfilter_minlength 1200 \
-                                    --longread_qc_qualityfilter_maxlength 1800 \
-                                    --downsample_n_reads ${max_samplesize} \
-                                    --krona_taxonomy_tab ${nfdir}/assets/databases/krona/taxonomy/taxonomy.tab \
-                                    --merge_fastq_pass ${fastq_pass_dir} \
-                                    --barcodes_samplesheet ${barcodesheet} \
-                                    --keep_files \
-                                    --outdir ${run_outdir} \
-                                    -w ${workdir}
-
-                            elif [[ "$analysis_type" == "its" ]]; then
-                                echo "[>] Running ITS analysis ..."   
-
-                                cd "${nfdir}" && \
-                                ${pixi_bin} run --as-is nextflow \
-                                    -c ${installdir}/gridion.config \
-                                    -log ${logfile} \
-                                    run main.nf \
-                                    -profile singularity,gridion,its \
-                                    --db ${nfdir}/assets/databases/unite_edited_260625 \
-                                    --seqtype lr:hq \
-                                    --downsample_n_reads ${max_samplesize} \
-                                    --merge_fastq_pass ${fastq_pass_dir} \
-                                    --barcodes_samplesheet ${barcodesheet} \
-                                    --keep_files \
-                                    --outdir ${run_outdir} \
-                                    -w ${workdir}
-                            fi
-
-                            echo "TRANA run completed at $(date +%Y%m%d-%H%M%S)" | tee ${done_file} > ${done_file_local}
-                            echo "[x] $(date '+%Y-%m-%d %H:%M:%S'): Finished analysis for ${run_id} with ${max_samplesize} reads"
-                            echo "[>] Copying Nanopore run report into run outfolder ..."
-                            cp ${data_dir}/report*.html ${run_outdir}/;
-                            echo "[x] Done copying Nanopore run report into run outfolder ..."
-                            echo "[>] Copying barcodesheet into run outfolder"
-                            cp ${barcodesheet} ${run_outdir}/;
-                            echo "[x] Done copying barcodesheet into run outfolder"
-                        else
-                            echo "Skipped running pipeline, since run_pipeline is set to false"
-                        fi;
-                        echo
-                        echo "[>] $(date '+%Y-%m-%d %H:%M:%S'): Starting producing Emuse report for ${run_id} with ${max_samplesize} reads"
-
-                        cd ${rundir};
-                        ./create-reports.sh ${run_outdir} ${analysis_type};
-                        echo "[x] $(date '+%Y-%m-%d %H:%M:%S'): Finishing producing Emuse report for ${run_id} with ${max_samplesize} reads"
-                        echo "[>] Starting copying and compressing of 16S results..."
-                        today=$(date +%y%m%d)
-                        ./copy-data-to-folder.sh \
-                            "${run_outdir}" \
-                            "${run_outdir}/16S${today}_full_tresults"
-                        echo "[x] Finishing copying and compressing 16S results."
-                        echo "[x] Removing lock file ${lock_file}"
-                        rm ${lock_file}
-                        echo
+                        echo "[>] Starting delivery of results ..."
+                        ./${TRANA_DELIVER_RESULTS_SCRIPT}
+                        echo "[x] Finished delivery of results ..."
                     fi
+                    echo
                 fi
             fi
         fi
