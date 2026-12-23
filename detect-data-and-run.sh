@@ -1,4 +1,7 @@
 #!/bin/bash
+
+deliver_results_script=${TRANA_DELIVER_RESULTS_SCRIPT:-}
+
 # Make execution more robust
 # -e          : Exit immediately on error
 # -u          : Treat unset variables as an error
@@ -162,10 +165,10 @@ for runname_prefix in "16s_ont_" "its_ont_"; do
                         "${run_outdir}" \
                         "${run_outdir}/16S${today}_full_tresults"
                     echo "[x] Finishing copying and compressing 16S results."
-                    if [[ -n ${TRANA_DELIVER_RESULTS_SCRIPT} ]]; then
+                    if [[ ${deliver_results_script} != "" ]]; then
                         echo
                         echo "[>] Starting delivery of results ..."
-                        ./${TRANA_DELIVER_RESULTS_SCRIPT}
+                        ./${deliver_results_script}
                         echo "[x] Finished delivery of results ..."
                     fi
                     echo
